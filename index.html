@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anatomy of Typography</title>
+<meta name="description" content="An interactive guide to the parts of a letter, across four typefaces.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-mode="explore" data-view="explore">
+<a class="skip" href="#side">Skip to controls</a>
+<main id="app">
+  <header class="hero">
+    <h1 id="title"><span>A </span><em>visual guide</em><span> to the </span><em>anatomy</em><span> of</span><span class="sr"> typography</span></h1>
+    <button id="replay" type="button" class="replay" aria-label="Replay the intro" data-tip="Replay the intro">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" /><path d="M4 4v4.5h4.5" /></svg>
+    </button>
+  </header>
+
+  <section id="stage-wrap" class="stage-wrap" aria-labelledby="stage-name">
+    <h2 id="stage-name" class="sr">Specimen</h2>
+    <svg id="stage" role="group" aria-roledescription="diagram" aria-describedby="stage-desc"></svg>
+    <p id="stage-desc" class="sr"></p>
+    <ol id="legend" hidden aria-label="Numbered parts"></ol>
+  </section>
+
+  <div id="side" class="side" tabindex="-1">
+    <section id="primary" class="primary explore-only" aria-label="Selected part">
+      <svg id="loupe" class="loupe" aria-hidden="true" focusable="false"></svg>
+      <div id="definition" class="definition" aria-live="polite"></div>
+      <div class="pactions">
+        <button id="reveal-all" type="button" class="btn quiet" aria-pressed="false">Show all labels</button>
+        <div class="stepper" role="group" aria-label="Step through the parts">
+          <button id="prev-part" type="button" class="link">‹ Previous part</button>
+          <button id="next-part" type="button" class="link">Next part ›</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="controls" class="controls explore-only" aria-label="Explore controls">
+      <fieldset class="tf">
+        <legend>Typeface</legend>
+        <div id="fonts" class="fonts"></div>
+      </fieldset>
+      <div class="word">
+        <form id="word-form" class="word-form">
+          <label for="word-input" class="lbl">Your word</label>
+          <div class="word-row">
+            <input id="word-input" name="word" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="Try your name" aria-describedby="word-note word-msg">
+            <button type="submit" class="btn small quiet">Show</button>
+          </div>
+        </form>
+        <p id="word-msg" class="note warn" aria-live="polite"></p>
+        <p id="word-note" class="note word-note">Try your name or another word. Each available feature is highlighted once, even when letters repeat.</p>
+        <button id="word-reset" type="button" class="link" hidden>Back to Typography</button>
+      </div>
+      <div class="challenge">
+        <p id="challenge-note" class="note">Eight questions. Four typefaces. Can you name each highlighted part?</p>
+        <button id="to-practice" type="button" class="btn ghost" aria-describedby="challenge-note">Take the challenge</button>
+      </div>
+      <div class="more">
+        <details id="about-wrap" class="disclosure">
+          <summary>About <span id="about-name">this typeface</span></summary>
+          <div class="pop"><button type="button" class="pop-close" aria-label="Close">×</button><dl id="font-note" class="about"></dl></div>
+        </details>
+        <details id="missing-wrap" class="disclosure" hidden>
+          <summary>Not in this typeface <span id="missing-count"></span></summary>
+          <div class="pop"><button type="button" class="pop-close" aria-label="Close">×</button><dl id="missing" class="about"></dl></div>
+        </details>
+        <details class="disclosure">
+          <summary>Keyboard help</summary>
+          <div class="pop"><button type="button" class="pop-close" aria-label="Close">×</button><p class="note">Press Tab to jump into the word, then use the arrow keys to hop from part to part. Enter or Space shows a part’s name. In the typeface choices, the arrow keys switch typefaces.</p></div>
+        </details>
+      </div>
+    </section>
+
+    <section id="quiz" class="quiz practice-only" aria-labelledby="q-text">
+      <svg id="q-loupe" class="loupe" aria-hidden="true" focusable="false" hidden></svg>
+      <p class="count"><span id="q-count"></span><span id="q-font" class="qfont"></span></p>
+      <h2 id="q-text" class="q" tabindex="-1"></h2>
+      <div id="options" class="options"></div>
+      <div id="q-live" aria-live="polite"><p id="q-feedback" class="qfb"></p></div>
+      <div id="q-extra"></div>
+      <div class="qrow">
+        <div id="q-actions" class="qactions"></div>
+        <button id="to-explore" type="button" class="btn ghost">Back to explore</button>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="vendor/opentype.min.js"></script>
+<script src="anatomy.js"></script>
+<script src="segment.js"></script>
+<script src="motion.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

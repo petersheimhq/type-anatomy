@@ -1,0 +1,334 @@
+@font-face{font-family:Lato;font-weight:400;src:url(fonts/lato-400-normal.woff) format('woff');font-display:swap}
+@font-face{font-family:Lato;font-weight:400;font-style:italic;src:url(fonts/lato-400-italic.woff) format('woff');font-display:swap}
+@font-face{font-family:Lato;font-weight:700;src:url(fonts/lato-700-normal.woff) format('woff');font-display:swap}
+@font-face{font-family:Lato;font-weight:900;src:url(fonts/lato-900-normal.woff) format('woff');font-display:swap}
+
+:root{
+  color-scheme:dark;
+  --bg:#000;--ink:#fff;--muted:#b9b4c4;--line:#8a72c0;--rasp:#d31c54;--rasp-hi:#ff5a8c;--grid:#141414;--visited:#8d5189;--body:#ece9f0;--panel:#0c0c0e;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lato,system-ui,sans-serif;overflow-x:clip;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:48px 48px}
+a{color:var(--rasp-hi)}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#000;padding:8px 12px;z-index:9}
+.skip:focus{left:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:focus-visible{outline:3px solid var(--rasp-hi);outline-offset:3px}
+
+h1{margin:0 auto 4px;text-align:center;font-weight:900;font-size:clamp(20px,3.2vw,40px);line-height:1.1;text-transform:uppercase;letter-spacing:.01em}
+h1 em{font-style:normal;color:var(--line)}
+h1 span:last-child{display:inline}
+#stage-wrap{width:100%}
+.hero{position:relative}
+#stage{display:block;width:100%;height:auto;overflow:hidden;font-family:Lato,sans-serif}
+
+/* stage pieces */
+.deco circle,.deco rect{fill:none;stroke:#2c2c30;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.gl{stroke:var(--line);stroke-width:2;vector-effect:non-scaling-stroke}
+.gl.dash{stroke:#9a9aa2;stroke-dasharray:10 8}
+.gl.base{stroke:#cfcfd4}
+.gltext{fill:var(--muted);font-style:italic;font-size:var(--fs)}
+.measure line,.measure path{stroke:var(--rasp);stroke-width:3;fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.mt{fill:var(--body);font-style:italic;font-size:calc(var(--fs) * 1.2)}
+.glyph{fill:var(--ink)}
+.hl{fill:var(--rasp);transition:fill .2s}
+.hl.space{fill:var(--rasp);opacity:.9}
+.hl.visited{fill:var(--visited)}
+.hl.sel{fill:#ffb3c8;stroke:var(--rasp);stroke-width:4;vector-effect:non-scaling-stroke;paint-order:stroke}
+/* hover keeps the part's own colour and adds a white outline, so it never looks like the pale selected state */
+.hl.hot:not(.sel){stroke:#fff;stroke-width:2.5;vector-effect:non-scaling-stroke;paint-order:stroke}
+.label{opacity:0;transition:opacity .35s var(--ease)}
+.label.on{opacity:1}
+.leader{stroke:var(--rasp);stroke-width:2.5;vector-effect:non-scaling-stroke}
+.lt{fill:var(--ink);font-style:italic;font-size:var(--lf)}
+.label.sel .lt{fill:var(--rasp-hi);font-weight:700}
+.label.sel .leader{stroke:var(--rasp-hi);stroke-width:3.5}
+.label.on{cursor:pointer}
+.label:not(.on){pointer-events:none}
+.badge{fill:var(--rasp)}
+.num{fill:#fff;font-weight:700;font-size:var(--fs)}
+.hit{fill:transparent;outline:none;pointer-events:none}
+.hit:focus-visible{stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke;stroke-dasharray:6 5}
+body[data-mode=practice] .gltext,body[data-mode=practice] .measure{opacity:.5}
+
+#legend{columns:2;gap:24px;margin:12px auto 0;padding:0;list-style:none;font-size:15px;color:var(--muted);max-width:520px}
+
+/* starting shapes for the intro; what moves and when is in motion.js.
+   dash length in screen pixels (set in app.js): the stroke does not scale, so pathLength can't be used */
+.intro .deco *{stroke-dasharray:var(--len);transform-box:fill-box;transform-origin:center}
+.intro .gl{transform-box:fill-box;transform-origin:center}
+.intro .glyph{stroke:#fff;stroke-width:0;vector-effect:non-scaling-stroke;stroke-dasharray:1;transform-box:fill-box;transform-origin:50% 100%}
+.intro .measure{transform-box:fill-box;transform-origin:50% 100%}
+
+/* panel */
+body[data-mode=practice] .explore-only{display:none!important}
+body[data-mode=explore] .practice-only{display:none!important}
+h2{font-size:18px;font-weight:900;color:#fff;margin:0 0 12px;line-height:1.2}
+.quiz h2.q{margin-top:0}
+.note{color:var(--body);font-size:16px;margin:0 0 14px}
+.fonts{display:grid;gap:8px}
+.fonts label{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border:1px solid #6d6878;cursor:pointer;font-size:19px}
+.fonts input{accent-color:var(--rasp);width:18px;height:18px}
+.fonts label:has(input:checked){border-color:var(--rasp);background:#1a0a10}
+.definition{margin-top:16px}
+.definition h3{margin:0 0 6px;font-size:clamp(26px,3vw,36px);line-height:1.05;font-style:italic;text-transform:lowercase}
+.definition h3::first-letter{text-transform:uppercase}
+.definition p{margin:0 0 8px;max-width:60ch;color:var(--body);font-size:16px}
+.definition .where{color:var(--muted)}
+.btn{font:700 16px Lato,sans-serif;color:#fff;background:var(--rasp);border:0;min-height:44px;padding:10px 20px;cursor:pointer}
+.btn.ghost{margin-top:4px}
+.btn:hover{background:#b8174a}
+.btn.ghost{background:transparent;border:2px solid var(--rasp);color:#fff}
+.btn.small{margin:0;padding:10px 16px}
+.link{background:none;border:0;color:var(--rasp-hi);font:inherit;font-size:15px;padding:10px 0;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.word-form{display:flex;gap:8px}
+.word-form input{flex:1;font:16px Lato,sans-serif;min-height:44px;padding:8px 12px;background:#000;color:#fff;border:1px solid #3a3a42}
+.count{color:var(--muted);margin:0 0 4px;font-size:15px}
+.q{font-size:clamp(22px,2.6vw,30px);color:#fff;margin:0 0 14px;font-weight:900}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:640px}
+.opt{font:italic 19px Lato,sans-serif;color:#fff;background:#000;border:1px solid #6d6878;min-height:52px;padding:10px 14px;text-align:start;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--rasp)}
+.opt.right{border-color:#fff;background:#fff;color:#000;font-weight:700}
+.opt.wrong{border-color:var(--rasp);color:var(--rasp-hi)}
+.opt.wrong .opt-t{text-decoration:line-through}
+.opt .tag{display:block;font:normal 700 13px Lato,sans-serif;letter-spacing:.04em;margin-top:2px}
+.opt .tag:empty{display:none}
+.opt:disabled{cursor:default}
+.qactions{display:flex;flex-wrap:wrap;gap:10px}
+.qactions .btn.ghost{margin-top:0}
+.qactions .btn:disabled{opacity:.4;cursor:default}
+.missed{list-style:none;margin:0 0 12px;padding:0}
+.missed .link{padding:6px 0;min-height:36px;text-align:start}
+#q-extra.definition{margin-top:0}
+.definition .compare{color:var(--body)}
+.definition .hint{color:var(--muted);font-size:15px}
+.link.inline{padding:0;min-height:0;font-size:inherit;font-style:italic}
+.note.warn{color:var(--rasp-hi);margin:-6px 0 8px}
+.note.warn:empty{display:none}
+.qfb{min-height:3em;max-width:60ch;margin:14px 0 12px}
+.qrow{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;max-width:640px}
+.qrow .btn[hidden]+.btn{margin-left:auto}
+.about{margin:0;display:grid;grid-template-columns:minmax(6.5em,auto) minmax(0,1fr);gap:8px 16px;font-size:16px;line-height:1.5}
+.about dt{color:var(--muted);font-weight:700;font-size:16px}
+.about dd{margin:0;color:var(--body)}
+.replay{position:absolute;top:50%;right:0;margin-top:-22px;z-index:2;width:44px;height:44px;display:grid;place-items:center;background:#000;border:1px solid #3a3a42;border-radius:50%;color:#fff;cursor:pointer}
+.replay svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.replay:hover,.replay:focus-visible{border-color:var(--rasp);color:var(--rasp-hi)}
+.replay::after{content:attr(data-tip);position:absolute;right:52px;top:50%;transform:translateY(-50%);white-space:nowrap;background:#fff;color:#000;font:700 13px Lato,sans-serif;padding:6px 10px;opacity:0;pointer-events:none;transition:opacity .15s}
+.replay:focus-visible::after{opacity:1}
+@media (hover:hover){.replay:hover::after{opacity:1}} /* touch screens keep :hover after a tap, so no tooltip there */
+
+@media(max-width:600px){.options{grid-template-columns:minmax(0,1fr)}h1{padding-inline:48px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.options:empty+.qfb{min-height:0}
+.qfb:empty{margin:0}
+
+/* ---------- Pass 2 layout ---------- */
+main{margin:0 auto;padding:14px clamp(14px,2.2vw,36px) 20px;max-width:1720px}
+.hero{position:relative;padding:0 56px}
+h1{font-size:clamp(20px,2.3vw,38px)}
+.stage-wrap{position:relative}
+#stage{height:var(--stage-h,auto)}
+/* the circle and square belong to the intro; exploring happens on a cleaner stage, as in 2021 */
+.deco{opacity:0}
+.intro .deco{opacity:1}
+.side{outline:none}
+.lbl,legend{font-size:14px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;padding:0;margin:0 0 6px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.btn.quiet{background:transparent;border:2px solid var(--line);color:#fff}
+.btn.quiet:hover{background:#1b1626;border-color:#b3a2dc}
+.btn.quiet[aria-pressed=true]{background:#2a2140;border-color:#b3a2dc}
+.word-row{display:flex;gap:8px}
+.word-row input{flex:1;font:16px Lato,sans-serif;min-height:44px;padding:8px 12px;background:#000;color:#fff;border:1px solid #6d6878}
+.word-row input::placeholder{color:#9d97a8}
+.disclosure{border-top:1px solid #2a2a30}
+.disclosure summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;color:var(--body);list-style:none}
+.disclosure summary::-webkit-details-marker{display:none}
+.disclosure summary::before{content:"";width:8px;height:8px;border:solid var(--line);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}
+.disclosure[open] summary::before{transform:rotate(45deg)}
+.disclosure > :not(summary){margin:4px 0 14px}
+.count{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.qfont{color:var(--body);font-style:italic}
+.qfont:not(:empty)::before{content:"\00b7";font-style:normal;margin-right:10px;color:var(--muted)}
+.definition h3{font-size:clamp(28px,2.6vw,40px)}
+body[data-view=results] .stage-wrap{display:none}
+
+/* Concept A: compact single screen after the 2021 Storyline layout.
+   Title, specimen, then a caption band for the selected part, then one slim control row. */
+main{display:flex;flex-direction:column;min-height:100svh}
+#stage{--stage-h:clamp(250px,calc(100svh - 376px),50vw)}
+body[data-mode=practice] #stage, body[data-mode=practice] #stage{--stage-h:clamp(230px,calc(100svh - 430px),46vw)}
+.side{display:contents}
+.primary{display:grid;grid-template-columns:minmax(0,900px) auto;justify-content:center;align-items:start;gap:36px;min-height:128px;padding:2px 0 10px}
+.loupe{display:none}
+.definition{margin:0;border-left:3px solid var(--rasp);padding:2px 0 2px 18px;width:min(900px,calc(100vw - 340px))}
+.definition h3{font-size:34px;display:inline-block;margin-right:14px}
+.definition h3+p{display:inline}
+.definition p{font-size:18px;line-height:1.45;margin:0 0 5px;color:var(--body)}
+.definition .compare{font-size:17px}
+.definition .where{font-size:16px}
+.pactions{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.stepper{display:flex;gap:16px}
+.stepper .link{font-size:15px;min-height:40px;padding:6px 0}
+#reveal-all{margin-top:4px;min-width:170px}
+.controls{display:flex;flex-wrap:wrap;gap:24px 28px;align-items:flex-end;justify-content:center;border-top:1px solid #2a2a30;padding-top:12px;position:relative}
+.tf{display:flex;flex-direction:column}
+.fonts{display:flex;gap:6px}
+.fonts label{font-size:17px;min-height:44px;padding:4px 12px}
+.word{width:300px}
+.word-note,#challenge-note{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.note.warn{position:absolute;margin:4px 0 0}
+#word-reset{position:absolute;margin-top:0;padding:4px 0;min-height:24px}
+.challenge .btn{margin:0}
+.more{display:flex;gap:18px;align-items:flex-end}
+.disclosure{border:0;position:relative}
+.disclosure > :not(summary){position:absolute;bottom:52px;right:0;width:min(520px,90vw);background:#0c0c0e;border:1px solid #3a3a42;padding:16px 18px;z-index:5;margin:0}
+.loupe{width:100%;height:auto}
+#q-loupe:not([hidden]){display:block;width:auto;height:150px;justify-self:center;margin-bottom:6px;border:1px solid #2a2a30}
+.quiz{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;max-width:1100px;margin:0 auto;width:100%}
+.options{grid-template-columns:repeat(4,minmax(0,1fr));max-width:1000px;width:100%}
+.opt{text-align:center}
+.qfb{min-height:3.2em;max-width:80ch}
+.qrow{max-width:1000px;width:100%}
+.q{margin-bottom:10px}
+body[data-view=results] .quiz{margin-top:6vh;text-align:left;justify-items:start;max-width:760px}
+
+/* ---------- phones and short landscape screens (body.mobile is set from script) ---------- */
+body.mobile main{display:block;padding:10px 14px 24px}
+body.mobile .hero{padding:0 44px}
+body.mobile .replay{width:40px;height:40px;margin-top:-20px}
+body.mobile h1{font-size:clamp(13px,4.2vw,22px)}
+body.mobile #stage{--stage-h:clamp(110px,30vw,34svh)}
+body.mobile.showall #stage{--stage-h:clamp(150px,46vw,52svh)}
+body.mobile .primary{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-height:0;padding:6px 0 12px}
+body.mobile .loupe{display:block;height:min(36svh,230px);width:100%;border:1px solid #2a2a30;background:#000}
+body.mobile .loupe.empty{display:none}
+body.mobile .definition{width:auto}
+body.mobile .definition h3{font-size:28px;display:block}
+body.mobile .definition h3+p{display:block}
+body.mobile .definition p{font-size:17px}
+body.mobile .pactions{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px}
+body.mobile .stepper .link{min-height:44px}
+body.mobile #legend{columns:3;column-gap:14px;margin:6px 0 0;font-size:15px}
+body.mobile .controls{display:flex;flex-direction:column;align-items:stretch;gap:16px;padding-top:14px}
+body.mobile .fonts{display:grid;grid-template-columns:1fr 1fr}
+body.mobile .word{width:auto}
+body.mobile .word-note{position:static;width:auto;height:auto;clip:auto;font-size:15px;margin:6px 0 0}
+body.mobile .note.warn,body.mobile #word-reset{position:static}
+body.mobile .more{flex-direction:column;align-items:stretch;gap:0}
+body.mobile .disclosure{border-top:1px solid #2a2a30}
+body.mobile .disclosure > :not(summary){position:static;width:auto;border:0;padding:0 0 10px;background:none}
+body.mobile .quiz{text-align:left;justify-items:stretch;padding-top:6px}
+body.mobile #q-loupe:not([hidden]){height:min(30svh,200px);width:100%;justify-self:stretch}
+body.mobile .options{grid-template-columns:1fr 1fr;gap:8px}
+body.mobile .opt{font-size:17px;min-height:48px;padding:8px 10px}
+body.mobile .qrow{gap:10px}
+/* landscape phones: the enlarged letter sits beside its explanation */
+@media (orientation:landscape){
+  body.mobile .primary{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:start}
+  body.mobile .loupe{height:min(52svh,220px);grid-row:1/3}
+  body.mobile .loupe.empty+.definition{grid-column:1/-1}
+  body.mobile #stage{--stage-h:clamp(90px,17vw,30svh)}
+  body.mobile .quiz{grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:16px}
+  body.mobile .quiz > :not(#q-loupe){grid-column:2}
+  body.mobile #quiz > #q-loupe{grid-column:1;grid-row:1/7;height:min(60svh,230px);align-self:start}
+}
+@media(max-width:760px){
+  main{display:block}
+  #stage{--stage-h:min(80vw,64svh)}
+  .controls,.primary{display:flex;flex-direction:column;align-items:stretch}
+  .fonts{display:grid;grid-template-columns:1fr 1fr}
+  .word{width:auto}
+  .options{grid-template-columns:1fr 1fr}
+  .disclosure > :not(summary){position:static;width:auto}
+  .more{flex-direction:column;align-items:stretch}
+  .hero{padding:0 52px}
+}
+
+#legend li{break-inside:avoid}
+#legend .legend-item{color:var(--body);text-decoration:none;font-size:15px;min-height:36px;padding:4px 0;text-align:start}
+#legend .legend-item.on{color:var(--rasp-hi);font-weight:700}
+/* ---------- phone type scale (Pass 2 review): a step smaller so the selected state and the challenge fit one screen ---------- */
+body.mobile .definition h3{font-size:23px}
+body.mobile .definition p,body.mobile .definition .compare{font-size:15px;line-height:1.4;margin:0 0 6px}
+body.mobile .definition .where{font-size:14px}
+body.mobile .btn{font-size:15px}
+body.mobile .count{font-size:14px;margin-bottom:2px}
+body.mobile .q{font-size:20px;margin-bottom:8px}
+body.mobile .opt{font-size:15px;min-height:44px;padding:6px 10px}
+body.mobile .opt .tag{font-size:12px}
+body.mobile #q-live p{font-size:15px;line-height:1.4;margin:0}
+body.mobile #q-loupe:not([hidden]){height:clamp(110px,24svh,200px)}
+body.mobile .quiz{gap:8px}
+@media (orientation:landscape){
+  body.mobile #stage{--stage-h:clamp(80px,14vw,26svh)}
+  body.mobile[data-mode=practice] #stage{--stage-h:clamp(72px,12vw,22svh)}
+  body.mobile .loupe{height:min(46svh,200px)}
+  body.mobile #quiz > #q-loupe{height:min(58svh,220px)}
+}
+.loupe[hidden]{display:none!important}
+@media (orientation:landscape){
+  body.mobile .options{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  body.mobile .opt{padding:4px 6px;text-align:center}
+  body.mobile .quiz{gap:6px}
+  body.mobile .q{margin-bottom:0}
+}
+@media (orientation:portrait){
+  body.mobile[data-mode=practice] #stage{--stage-h:clamp(88px,28vw,30svh)}
+  body.mobile #q-loupe:not([hidden]){height:clamp(110px,20svh,200px)}
+  body.mobile .quiz{padding-top:2px}
+}
+@media (orientation:landscape){ body.mobile main{padding-bottom:10px} }
+@media (orientation:portrait){
+  body.mobile .qrow{gap:8px}
+  body.mobile .qrow .btn{padding:8px 14px}
+  body.mobile .opt{padding:4px 8px}
+  body.mobile #q-loupe:not([hidden]){height:clamp(100px,19svh,200px)}
+}
+@media (orientation:portrait) and (max-height:700px){
+  body.mobile #q-loupe:not([hidden]){height:clamp(96px,17svh,200px)}
+}
+@media (orientation:portrait) and (max-height:700px){ body.mobile .loupe:not(#q-loupe){height:min(30svh,200px)} }
+.tf{min-width:0}
+.word-row input{min-width:0}
+body.mobile .fonts{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.mobile .fonts label{font-size:15px;padding:4px 8px;gap:8px}
+.tf{max-width:100%}
+body.mobile .controls{flex-wrap:nowrap}
+/* desktop challenge with the enlarged letter: the specimen gives up the room the letter needs */
+body:not(.mobile)[data-mode=practice]:has(#q-loupe:not([hidden])) #stage{--stage-h:clamp(190px,calc(100svh - 590px),46vw)}
+
+/* landscape phones (JD's phone review): the enlarged letter takes only the room it needs, so the text gets more width */
+@media (orientation:landscape){
+  body.mobile .primary{grid-template-columns:minmax(0,clamp(170px,30vw,280px)) minmax(0,1fr);column-gap:18px}
+  body.mobile .quiz{grid-template-columns:minmax(0,clamp(170px,30vw,280px)) minmax(0,1fr);column-gap:18px}
+  body.mobile #legend{columns:4}
+}
+@media (orientation:landscape) and (max-height:360px){
+  body.mobile[data-mode=practice] #stage{--stage-h:clamp(58px,10vw,18svh)}
+  body.mobile .q{font-size:18px}
+  body.mobile .count{margin:0}
+  body.mobile #quiz > #q-loupe{height:min(62svh,220px)}
+}
+body.mobile #reveal-all{min-width:min(170px,100%);max-width:100%;white-space:normal}
+
+/* review notes (Dec 21): full-width explanation with a reserved height; label and stepper controls under the specimen */
+.primary{display:block;min-height:0}
+.definition{width:auto;max-width:none;box-sizing:border-box}
+.definition p{max-width:none}
+#stage-wrap > .pactions{flex-direction:row;justify-content:flex-end;align-items:center;gap:22px;margin:-4px 0 6px}
+#stage-wrap > .pactions #reveal-all{margin-top:0}
+#stage{--stage-h:clamp(220px,calc(100svh - 444px),48vw)}
+body[data-mode=practice] .pactions{display:none!important}
+
+/* info boxes: one open at a time, with a close button (desktop popovers; phones show them inline) */
+.pop{position:relative}
+.pop-close{position:absolute;top:4px;right:4px;width:36px;height:36px;display:grid;place-items:center;background:none;border:0;color:var(--body);font:400 24px/1 Lato,sans-serif;cursor:pointer}
+.pop-close:hover{color:var(--rasp-hi)}
+.disclosure .pop > :not(.pop-close){margin:0;padding-right:28px}
+body.mobile .pop-close{display:none}
+/* v1.2: the typeface label sits left of its buttons, like Your word */
+body:not(.mobile) .tf{flex-direction:row;align-items:center;gap:12px}
+body:not(.mobile) .tf > legend{float:left;margin:0}
