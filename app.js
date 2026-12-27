@@ -864,6 +864,8 @@
 
   function showQuestionView(count, text) {
     $('#q-count').textContent = count;
+    // questions carry the count in the heading; results and review still need it read here
+    $('.count').removeAttribute('aria-hidden');
     $('#q-text').textContent = text;
     $('#options').innerHTML = '';
     $('#q-feedback').innerHTML = '';
@@ -884,7 +886,7 @@
     syncFontButtons();
     render();
     showQuizLoupe(q.key);
-    const all = [...new Set(A.parts.map((p) => p.term))].filter((t) => t !== q.term);
+    const all = [...new Set(A.parts.map((p) => p.term))].filter((t) => t !== q.term && t !== A.same[q.term]);
     const options = shuffle([q.term, ...shuffle(all).slice(0, 3)]);
     showQuestionView((qz.kind === 'missed' ? 'Practice ' : 'Question ') + (qz.i + 1) + ' of ' + qz.qs.length, 'What is the highlighted part called?');
     $('#q-font').textContent = fontName(q.font) + ' \u00b7 letter ' + q.ch;
@@ -897,7 +899,12 @@
       b.addEventListener('click', () => answer(o));
       box.appendChild(b);
     });
-    box.querySelector('button').focus({ preventScroll: true });
+    $('.count').setAttribute('aria-hidden', 'true');
+    // start at the question, so a screen reader reads it with a description of the highlighted part
+    const h = $('#q-text');
+    h.prepend(node('span', $('#q-count').textContent + '. ', 'sr'));
+    h.append(node('span', ' In ' + fontName(q.font) + ', the highlight marks ' + A.spoken[q.term], 'sr'));
+    h.focus({ preventScroll: true });
   }
 
   function showQuizLoupe(key) {
@@ -913,21 +920,24 @@
     if (qz.answered) return;
     qz.answered = true;
     const q = qz.current;
-    const right = choice === q.term;
+    const twin = choice === A.same[q.term]; // the other name for the same shape
+    const right = choice === q.term || twin;
     if (right) qz.score++;
     qz.log.push({ term: q.term, chosen: choice, ch: q.ch, font: q.font, key: q.key, right });
     // choices stay locked; the chosen and the correct answer are marked in words, not only color
     document.querySelectorAll('.opt').forEach((b) => {
       b.disabled = true;
       const tag = b.querySelector('.tag');
-      if (b.dataset.term === q.term) { b.classList.add('right'); tag.textContent = right ? '\u2713 Your answer: correct' : '\u2713 Correct answer'; }
+      if (right && b.dataset.term === choice) { b.classList.add('right'); tag.textContent = '\u2713 Your answer: correct'; }
+      else if (b.dataset.term === q.term) { b.classList.add('right'); tag.textContent = twin ? '\u2713 Also correct' : '\u2713 Correct answer'; }
       else if (b.dataset.term === choice) { b.classList.add('wrong'); tag.textContent = '\u2717 Your answer'; }
       b.setAttribute('aria-label', b.dataset.term + (tag.textContent ? ', ' + tag.textContent.slice(2) : ''));
     });
     const cue = (A.cue[q.term] || '').replace('{ch}', q.ch);
     const fb = $('#q-feedback');
     fb.innerHTML = '';
-    if (right) fb.append(node('strong', 'Correct: that\u2019s the ' + q.term + '. '), cue);
+    if (twin) fb.append(node('strong', 'Correct: ' + choice + ' and ' + q.term + ' both fit here. '), cue);
+    else if (right) fb.append(node('strong', 'Correct: that\u2019s the ' + q.term + '. '), cue);
     else {
       const pair = A.compare.find((c) => (c.a.includes(choice) && c.b.includes(q.term)) || (c.b.includes(choice) && c.a.includes(q.term)));
       fb.append(node('strong', 'Not quite. That\u2019s the ' + q.term + '. '), cue + ' ' +

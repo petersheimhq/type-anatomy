@@ -102,6 +102,30 @@ window.ANATOMY = (() => {
     'tail': 'a descending stroke, often decorative, as on y, Q and R'
   };
 
+  // What the challenge highlights, for people who can't see it. Read by screen readers with each question,
+  // so no description uses a word from any answer choice.
+  const spoken = {
+    'arm': 'the flat bar across the top of the T. It reaches out to the left and right of the upright.',
+    'bilateral serif': 'the small finishing strokes at the very bottom of the T. They reach out to both sides of the upright.',
+    'open counter': 'the empty space between the two upper strokes of the y. It has a gap at the top.',
+    'stem': 'the long, straight upright on the left side of the p.',
+    'closed counter': 'the empty space inside the o. The letter surrounds it completely.',
+    'ear': 'a small stroke that sticks out from the upper right of the g.',
+    'loop': 'the rounded lower part of the g. It hangs below the baseline and curves around a space of its own.',
+    'foot': 'the base of the r, where its upright rests on the baseline.',
+    'teardrop terminal': 'the end of the top stroke of the a. It swells into a round, heavy shape.',
+    'spur': 'a small point that sticks out at the lower right of the a.',
+    'bowl': 'the curved stroke on the right side of the p. It wraps around the space inside the letter.',
+    'descender': 'the part of the p that drops below the baseline.',
+    'ascender': 'the top of the tall upright of the h, where it rises above the height of a lowercase x.',
+    'shoulder': 'the curved stroke that arches out of the tall upright of the h, over to the right.',
+    'tail': 'the stroke at the bottom of the y. It sweeps down below the baseline and to the left.'
+  };
+
+  // Drawn the same way (a serif on both sides of the stem), so either name is right for either one.
+  // The challenge never offers both, and accepts either if they ever do meet.
+  const same = { 'foot': 'bilateral serif', 'bilateral serif': 'foot' };
+
   // Parts on the word "Typography". i = letter index, side = where the label sits.
   // absent: typefaces where the part does not exist, with the reason shown to the learner.
   const parts = [
@@ -122,5 +146,5 @@ window.ANATOMY = (() => {
     { id: 'tail', term: 'tail', i: 9, side: 'bottom' }
   ];
 
-  return { fonts, terms, parts, compare, cue, what, word: 'Typography' };
+  return { fonts, terms, parts, compare, cue, what, spoken, same, word: 'Typography' };
 })();
