@@ -332,5 +332,3 @@ body.mobile .pop-close{display:none}
 /* v1.2: the typeface label sits left of its buttons, like Your word */
 body:not(.mobile) .tf{flex-direction:row;align-items:center;gap:12px}
 body:not(.mobile) .tf > legend{float:left;margin:0}
-/* the website's 980px frame: keeps the word, the challenge and the links on one row */
-@media (min-width:900px) and (max-width:1100px){ body:not(.mobile) .controls{column-gap:18px} body:not(.mobile) .more{gap:14px} }

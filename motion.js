@@ -87,7 +87,7 @@
     show('Controls', 'challenge', 'Take the challenge button', '#to-practice');
     show('Links', 'about', 'About this typeface', '#about-wrap');
     show('Links', 'missing', 'Not in this typeface', '#missing-wrap');
-    show('Links', 'keys', 'Accessibility (experimental)', '#controls .more > .disclosure:last-child');
+    show('Links', 'keys', 'Keyboard help', '#controls .more > .disclosure:last-child');
     show('Challenge', 'quiz', 'Challenge panel', '#quiz');
     return out;
   }
